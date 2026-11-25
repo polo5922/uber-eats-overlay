@@ -6,6 +6,8 @@ A small always-on-top, transparent, draggable Windows overlay that tracks your U
 
 Built with WPF + WebView2 on .NET 9. About 60 MB of RAM at idle.
 
+**[Uber Eats Overlay on the Marketplace](https://paul-barbaux.dev/en/marketplace/uber-eats-overlay)**
+
 ## Features
 
 - Draggable translucent card, position remembered between launches
