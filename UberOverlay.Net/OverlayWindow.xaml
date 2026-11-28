@@ -135,7 +135,25 @@
 
             <StackPanel Grid.Row="1" Margin="16,10,16,0" VerticalAlignment="Center">
                 <TextBlock x:Name="StatusText" Text="Chargement…" FontSize="16" FontWeight="SemiBold" Foreground="#F2FFFFFF" TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="EtaText" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Accent}" Margin="0,2,0,6"/>
+                <Grid Margin="0,2,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- Le temps restant rétrécit au besoin pour laisser la place au code -->
+                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                        <TextBlock x:Name="EtaText" FontSize="30" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                    </Viewbox>
+                    <!-- Code de livraison à donner au livreur -->
+                    <Border x:Name="PinBox" Grid.Column="1" Visibility="Collapsed" Margin="10,0,0,0" Padding="10,2,10,3"
+                            CornerRadius="9" Background="#2606C167" BorderBrush="{StaticResource Accent}" BorderThickness="1"
+                            VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock x:Name="PinLabel" FontSize="10" Foreground="#CCFFFFFF" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="PinText" FontSize="19" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
                 <Grid Height="6">
                     <Border Background="#26FFFFFF" CornerRadius="3"/>
                     <Grid>

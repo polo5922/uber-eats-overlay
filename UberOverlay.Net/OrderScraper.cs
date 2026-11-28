@@ -8,7 +8,7 @@ using Microsoft.Web.WebView2.Wpf;
 namespace UberOverlay;
 
 public record OrderData(string State, string? Status = null, string? Eta = null, string? Title = null,
-                        string? TrackHref = null, string? Message = null, DateTime UpdatedAt = default);
+                        string? TrackHref = null, string? Message = null, DateTime UpdatedAt = default, string? Pin = null);
 
 /// <summary>
 /// Lit le suivi Uber Eats via WebView2. Pour économiser la RAM, le navigateur n'existe que
@@ -43,12 +43,30 @@ public class OrderScraper
         if (!link) return { state: 'idle', url, dbg };
         return { state: 'active', trackHref: link.href, url };
       }
+      // Code de livraison (PIN à 4 chiffres) : cherché sur toutes les lignes, car la consigne
+      // mentionne souvent le livreur ("courier"), que le filtre de bruit ci-dessus supprime
+      const findPin = (all) => {
+        const key = /\bPIN\b|(delivery|verification|confirmation) code|code (de )?(livraison|vérification|confirmation|sécurité|secret)|code (à|a) (donner|communiquer)|(give|share|tell).{0,40}\bcode\b|(donne|communique|indique).{0,40}\bcode\b|código (de )?(entrega|verificación|confirmación|seguridad|PIN)/i;
+        for (let i = 0; i < all.length; i++) {
+          if (!key.test(all[i])) continue;
+          const same = all[i].match(/(?:^|[^\d.,:])(\d{4})(?![\d.,:])/);
+          if (same) return same[1];
+          const next = all.slice(i + 1, i + 8);
+          for (let j = 0; j < next.length; j++) {
+            if (/^(\d\s*){4}$/.test(next[j])) return next[j].replace(/\s/g, '');
+            const four = next.slice(j, j + 4);   // un chiffre par case
+            if (four.length === 4 && four.every(c => /^\d$/.test(c))) return four.join('');
+          }
+        }
+        return null;
+      };
+      const pin = findPin(text.split('\n').map(s => s.trim()).filter(Boolean));
       const find = (re) => lines.find(l => re.test(l));
       const status = find(/picking up|preparing|on its way|on the way|heading|récupération|en préparation|en route|preparando|recogiendo|en camino|de camino/i) || find(/préparation|prepar|en route|arriv|livré|livraison|delivered|on its way|picked up|récupér|accept|confirm|finding|recherche|preparando|en camino|de camino|llegando|llega|entregado|aceptad|confirmad|buscando|recogid/i);
       const eta = find(/\d+\s*(min|h)\b|\b\d{1,2}[:h]\d{2}\b/i);
       const delivered = /commande livrée|order delivered|has been delivered|a été livrée|pedido entregado|ha sido entregado/i.test(text);
       const title = (document.querySelector('h1,h2') || {}).innerText;
-      return { state: delivered ? 'delivered' : 'active', status, eta, title, url, dump: lines.slice(0, 60) };
+      return { state: delivered ? 'delivered' : 'active', status, eta, title, pin, url, dump: lines.slice(0, 60) };
     })()
     """;
 
@@ -57,7 +75,7 @@ public class OrderScraper
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
         string? S(string n) => r.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
-        return new OrderData(S("state") ?? "idle", S("status"), S("eta"), S("title"), S("trackHref"), null, DateTime.Now);
+        return new OrderData(S("state") ?? "idle", S("status"), S("eta"), S("title"), S("trackHref"), null, DateTime.Now, S("pin"));
     }
 
     static WebView2 NewView() => new()

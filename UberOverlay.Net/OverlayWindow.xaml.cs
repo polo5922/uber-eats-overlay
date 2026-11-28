@@ -28,6 +28,7 @@ public partial class OverlayWindow : Window
     IntPtr hwnd;
     OrderData? last;
     string? lastKey;
+    string? lastPin;
     bool? wantVisible;
     DispatcherTimer? hideTimer;
     CancellationTokenSource? wake;
@@ -92,6 +93,12 @@ public partial class OverlayWindow : Window
         if (lastKey != null && key != lastKey && (d.State == "active" || d.State == "delivered"))
             tray.ShowBalloonTip(5000, "Uber Eats", d.State == "delivered" ? Loc.Get("balloonDelivered") : StageOf(d.Status).key is { } k ? Loc.Get(k) : d.Status ?? Loc.Get("balloonUpdated"), Forms.ToolTipIcon.Info);
         lastKey = key;
+        // Prévient dès qu'un code de livraison apparaît
+        if (d.State == "active" && d.Pin != null && d.Pin != lastPin)
+        {
+            lastPin = d.Pin;
+            tray.ShowBalloonTip(10000, "Uber Eats", string.Format(Loc.Get("balloonPin"), d.Pin), Forms.ToolTipIcon.Info);
+        }
         TrackOrderStart(d);
         bool wasConnected = Connected;
         last = d;
@@ -216,6 +223,10 @@ public partial class OverlayWindow : Window
             _ => System.Windows.Media.Color.FromRgb(140, 140, 140),
         });
         StatusText.Text = status;
+        var pin = d.State == "active" ? d.Pin : null;
+        PinBox.Visibility = pin != null ? Visibility.Visible : Visibility.Collapsed;
+        PinLabel.Text = Loc.Get("pin");
+        PinText.Text = pin ?? "";
         EtaText.Text = eta;
         SubText.Text = sub;
         FillCol.Width = new GridLength(pct, GridUnitType.Star);

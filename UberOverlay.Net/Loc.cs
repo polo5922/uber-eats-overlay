@@ -36,6 +36,8 @@ public static class Loc
         ["stPickup"] = ("Le livreur récupère ta commande", "Courier picking up your order", "El repartidor recoge tu pedido"),
         ["stEnroute"] = ("Ta commande est en route", "Your order is on the way", "Tu pedido está en camino"),
         ["stArriving"] = ("Ta commande arrive", "Your order is arriving", "Tu pedido está llegando"),
+        ["pin"] = ("Code livreur", "Delivery PIN", "PIN de entrega"),
+        ["balloonPin"] = ("Code à donner au livreur : {0}", "PIN to give your courier: {0}", "PIN para el repartidor: {0}"),
         ["imminent"] = ("Arrivée imminente", "Arriving any moment", "Llegada inminente"),
         ["minLeft"] = ("{0} min restantes", "{0} min left", "Quedan {0} min"),
         ["hmLeft"] = ("{0} h {1:00} restantes", "{0} h {1:00} left", "Quedan {0} h {1:00}"),
